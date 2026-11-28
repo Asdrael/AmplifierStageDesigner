@@ -108,7 +108,7 @@ Add blocks from the row above the canvas:
 | Gain stage ▾ | Triode, parallel triode, cathode follower (DC- or AC-coupled) |
 | Tone stack | A passive tone stack (presets or your own network) |
 | Effects loop ▾ | Tube, ValveWizard, LND150 and solid-state series loops, NoLoss loop |
-| Phase inverter ▾ | Long-tailed pair or cathodyne (one per design) |
+| Phase inverter ▾ | Long-tailed pair, cathodyne or paraphase (one per design) |
 | Power stage ▾ | Push-pull (after a phase inverter) or single-ended; one per design |
 | Negative feedback | The NFB line from a speaker tap back into the preamp (with a push-pull stage) |
 | In / Out | The amp input (jacks, guitar and cable) and the output (speaker jacks, load) |
@@ -408,8 +408,7 @@ v0.4 is a beta. These are known and on the list:
 - **No audio processing yet**: you cannot run a DI recording through the amp. A time-domain engine for that (with the power stage and a linear output transformer) is planned.
 - **Output transformer**: modelled as linear; no core saturation.
 - **NFB stability**: the oscillation warning can appear on amps that are stable in real life (presence and compensation caps, output transformer model). Treat it as a prompt to check, not a verdict.
-- **Heaters** are AC only; DC heaters and a separate DC supply box are planned.
-- **Relays** behave as ideal switches; relay coils, their supply and footswitch wiring are not modelled yet.
+- **Relays** switch as ideal contacts: no switching time and no contact resistance.
 - **Solid-state parts**: no op-amp blocks yet (the solid-state effects loop is the only one).
 - **The strip view** is kept for convenience and will be removed; edit on the canvas.
 - **Files**: designs saved with an older beta may not open correctly.

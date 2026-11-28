@@ -4,6 +4,8 @@ Browser tool for designing guitar valve amplifiers block by block: stages, inter
 
 **Use it online:** https://asdrael.github.io/AmplifierStageDesigner/
 
+**User manual:** [MANUAL.md](MANUAL.md)
+
 Runs entirely in your browser. Nothing is uploaded; designs are stored in your browser (localStorage) or exported as files.
 
 Current version: v0.3 (beta). By Asdrael ASD.

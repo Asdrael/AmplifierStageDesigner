@@ -1,6 +1,6 @@
-# Amplifier Stage Designer v0.4 — User Manual
+# Amplifier Stage Designer v0.5 — User Manual
 
-Version 0.4 (beta) · November 2026
+Version 0.5 (beta) · December 2026
 
 ## Contents
 
@@ -21,6 +21,7 @@ Version 0.4 (beta) · November 2026
 5. [Switches and grounds](#switches-and-grounds)
     - [Switch elements](#switch-elements)
     - [Groups](#groups)
+    - [Relays and coil supply](#relays-and-coil-supply)
     - [Grounds](#grounds)
 6. [Power supply](#power-supply)
     - [Ideal supply or dropping chain](#ideal-supply-or-dropping-chain)
@@ -29,22 +30,29 @@ Version 0.4 (beta) · November 2026
     - [Ripple](#ripple)
     - [Rectifier ringing](#rectifier-ringing)
     - [Supply on the canvas](#supply-on-the-canvas)
-7. [Frequency response and scoping mode](#frequency-response-and-scoping-mode)
+    - [Heaters](#heaters)
+7. [Relay wiring](#relay-wiring)
+    - [Relay supply and settings](#relay-supply-and-settings)
+    - [Groups, switches and footswitch](#groups-switches-and-footswitch)
+    - [LEDs](#leds)
+    - [The relay sheet](#the-relay-sheet)
+8. [Frequency response and scoping mode](#frequency-response-and-scoping-mode)
     - [Reading and comparing curves](#reading-and-comparing-curves)
     - [Speaker impulse responses](#speaker-impulse-responses)
     - [Compact and extended](#compact-and-extended)
-8. [The Scope](#the-scope)
+9. [The Scope](#the-scope)
     - [Scope settings](#scope-settings)
     - [Running the Scope](#running-the-scope)
-9. [Full schematic, export and parts list](#full-schematic-export-and-parts-list)
+10. [Full schematic, export and parts list](#full-schematic-export-and-parts-list)
     - [Export an image or PDF](#export-an-image-or-pdf)
     - [Parts list](#parts-list)
-10. [Saving and loading](#saving-and-loading)
-11. [Warnings and what the numbers mean](#warnings-and-what-the-numbers-mean)
+11. [Component numbering](#component-numbering)
+12. [Saving and loading](#saving-and-loading)
+13. [Warnings and what the numbers mean](#warnings-and-what-the-numbers-mean)
     - [How ASD gets its numbers](#how-asd-gets-its-numbers)
-12. [Known limits of v0.4](#known-limits-of-v04)
+14. [Known limits of v0.5](#known-limits-of-v05)
     - [Feedback](#feedback)
-13. [Mouse and keyboard](#mouse-and-keyboard)
+15. [Mouse and keyboard](#mouse-and-keyboard)
 
 ---
 
@@ -78,7 +86,7 @@ The quickest way in is to open a stock design and change it.
 ### The screen
 
 - **File bar**: design name, saved state, New, Save, Save as new, My designs, Export, Import, Undo and Redo.
-- **Top bar**: the four views. **Signal chain** (canvas and block windows), **Power supply** (the supply schematic and its node table), **Full schematic** (the whole amp on one drawing, with image and PDF export) and **Front panel**, a toggle that shows the knobs and switches as a panel under the block windows.
+- **Top bar**: the views. **Signal chain** (canvas and block windows), **Power supply** (the supply schematic and its node table), **Relay wiring** (the generated relay and footswitch board, see [Relay wiring](#relay-wiring)), **Full schematic** (the whole amp on one drawing, with image and PDF export) and **Front panel**, a toggle that shows the knobs and switches as a panel under the block windows.
 - **Header line**: **Simulate frequency response**, the total gain at the frequency you type (1 kHz by default), which stage clips first and at what input, and the amp's noise and hum below full power.
 - **Canvas**: the amp as blocks on a grid. Click a block to open it; click a line to open its interstage.
 - **Block windows**: the selected block's schematic, values and warnings. Windows can be moved and resized; **Reset panels** puts them back.
@@ -97,7 +105,9 @@ An amp in ASD is a set of blocks joined by lines. You place the blocks on the ca
 
 The **Canvas** is the main view: every design shown there is hand-wired, with blocks free on a grid. The **Strip** shows the same design as a simple left-to-right chain; it is kept for convenience and will go away in a later version, so do your editing on the canvas.
 
-Zoom with **Ctrl + mouse wheel** over the canvas. The canvas grows while you drag a block or draw a line, so there is always room below.
+Zoom with **Ctrl + mouse wheel** over the canvas (or pinch on a touchpad). The plain wheel always scrolls the page, here and in every other drawing, so scrolling past a window never zooms it. The canvas grows while you drag a block or draw a line, so there is always room below.
+
+**Component numbering ▾** above the canvas gives the parts their designators (R1, C1 …); see [Component numbering](#component-numbering).
 
 ### Blocks
 
@@ -107,7 +117,7 @@ Add blocks from the row above the canvas:
 | --- | --- |
 | Gain stage ▾ | Triode, parallel triode, cathode follower (DC- or AC-coupled) |
 | Tone stack | A passive tone stack (presets or your own network) |
-| Effects loop ▾ | Tube, ValveWizard, LND150 and solid-state series loops, NoLoss loop |
+| Effects loop ▾ | Tube, ValveWizard, LND150 and solid-state series loops, NoLoss loop, **Jumper (pads)** and **External loop (true bypass)** (see [Effects loops](#effects-loops)) |
 | Phase inverter ▾ | Long-tailed pair, cathodyne or paraphase (one per design) |
 | Power stage ▾ | Push-pull (after a phase inverter) or single-ended; one per design |
 | Negative feedback | The NFB line from a speaker tap back into the preamp (with a push-pull stage) |
@@ -184,6 +194,13 @@ An interstage window shows the network between two blocks as a schematic you can
 
 ![An interstage window: schematic with lettered points, parts palette, Comes from / Goes to, and the next stage's plate curves](img/02_interstage.png)
 
+### Effects loops
+
+An effects loop is a block like a stage; its window holds its configuration, its level settings and its jacks. Besides the built loops (tube, ValveWizard, LND150, solid-state, NoLoss), two types keep a place in the amp without building a loop:
+
+- **Jumper (pads)**: no loop, just two PCB pads bridged by a **wire link** or a **2-pin header with a shunt**, to keep room for a loop later. Click the jumper in the schematic to fit or remove it; fitted it is a plain wire, not fitted nothing passes. It is numbered JP1, JP2 … in the parts list.
+- **External loop (true bypass)**: for a bought-in loop (a third-party board or pedal loop); nothing is built for the loop itself. ASD draws the send jack, a switched return jack (normalled to the send while nothing is plugged into the return) and a **DPDT** that forces true bypass whatever is plugged in; in bypass the send tip is grounded. The DPDT is a front-panel toggle by default and can be made a relay in [Switch groups](#groups). The engaged effect is modelled as a typical pedal (1 MΩ in, 1 kΩ out, the gain you set), with cable capacitance on each jack.
+
 [↑ Contents](#contents)
 
 ## Switches and grounds
@@ -207,6 +224,22 @@ Every switch contact belongs to a **group**: all contacts in a group move togeth
 To change a switch, click it on the front panel, step its group in Switch groups, or click its contact in any schematic.
 
 A contact can also be a **vactrol** (VTL5C1): LED off it is open (50 MΩ), LED on it is a resistor that falls with the LED current. ASD warns in red when the cell sees more than 100 V.
+
+### Relays and coil supply
+
+A group's **Kind** says what moves its contacts: a toggle, a 3-way toggle, a rotary switch, a footswitch, the input jacks, a channel switch or a **Relay** (OMRON G5V types; the poles follow the wiring unless you set them). Relay groups are what the [Relay wiring](#relay-wiring) view builds the control board from.
+
+A relay group can also say **when its coil is powered** (the select under its positions):
+
+- **Always powered** (default): the relay follows its own switch.
+- **Powered when…**: the relay only works under a condition, for example only in the Lead channel; when the condition is not met it drops to its **rest position**. Use it so the idle channel's switches cannot change the active channel's sound.
+- **No switch of its own…**: the relay has no switch; it is on when its condition is met (for example one Edge relay switched by an Edge toggle in each channel).
+
+Conditions are built from other groups' positions: **+ and** adds a position that must also be true, **+ or** adds another way of meeting the condition, **×** removes one. The line under them says what the relay does now ("Now: powered → HI").
+
+**Add control switch** makes a switch with no contacts in the signal path, a toggle or footswitch whose only job is to appear in conditions (the Edge toggles above).
+
+On the front panel a relay with a condition shows it as a caption ("only in Lead"), a relay that is unpowered right now is dimmed "(unpowered)", and hovering a switch outlines the switches linked to it.
 
 ### Grounds
 
@@ -252,7 +285,7 @@ Under the schematic is a **palette**. Drag an item onto the drawing; only valid 
 
 Click a bleeder, extra cap or node name to select it, and press **Delete** to remove it. Values in the schematic are clickable: click one to jump to its field.
 
-Zoom the supply drawing with the **mouse wheel** (around the pointer), pan with the **middle button**, and use the **Zoom** button to go back to 100 %.
+Zoom the supply drawing with **Ctrl + mouse wheel** (around the pointer), pan with the **middle button**, and use the **Zoom** button to go back to 100 %.
 
 ### Ripple
 
@@ -266,6 +299,47 @@ With silicon diodes, the diodes' reverse recovery can make the transformer ring 
 
 On a hand-wired design, place a **Supply** element on the canvas: it is a net box with a node's name. A line from it to a block's B+ pin feeds that block from the node (the same as choosing the node in the block's window); a line to any other point connects that point to the node.
 
+### Heaters
+
+Each tube's heater is **AC** (from the 6.3 V winding, the **AC heaters** tab) or **DC**, chosen per tube socket in the Tubes card. DC heaters get a tab per rail (for example **12.6 V DC**) where you pick how the rail is made: a **RECOM module** (a 12 V AC/DC module on the mains, sized from its data sheet) or **Rectified, regulated** (bridge, reservoir and an LM317). The tab draws the circuit, lists its parts and adds its load to the transformer. When the [relay supply](#relay-supply-and-settings) is taken from the DC heater rail, the relays and LEDs are counted in that rail's load.
+
+[↑ Contents](#contents)
+
+## Relay wiring
+
+The **Relay wiring** view turns your switch groups into the control circuit that drives the relays: the 12 V supply, the coils with their flyback diodes, the footswitch and its cable, the front-panel switches and the LEDs, drawn as a board schematic ready to build. You decide what each relay does in [Switch groups](#relays-and-coil-supply); ASD works out the wiring.
+
+While you are on this view the canvas is read-only: double-click a block or a line to go back to Signal chain with it open. **Relay wiring →** in the Switch groups header brings you here.
+
+### Relay supply and settings
+
+The top of the view sets the board:
+
+- **Presets** for common layouts: Channel switching; Channel + boost; Channel + boost + loop; 2 channels + boost + loop.
+- **12 V from**: the **12 V DC rail** (DC heaters or a 12 V supply), the **6.3 V heater winding** through a voltage doubler, or a **separate winding** with a bridge. ASD checks that the regulator gets enough voltage at the lowest point of the ripple, and adds the relay load to the heater rail or the transformer (Power supply → Power transformer).
+- **Regulator** (L7812, LM317 or none), **reservoir** cap, **flyback diode** type, **transistor** type (where conditions need transistors), and the **LED current** per leg (up to 10 mA).
+
+The load counted is everything that can be on at once: coils (extra logic relays included), the LEDs with the most legs lit, and the transistor logic.
+
+### Groups, switches and footswitch
+
+The table lists every relay group with its coils (RL1, RL2 …), the position in which it is energised, its coil supply and what grounds it: a **front-panel switch** (wired to a 2-pin header on the board) or **footswitch 1, 2 …** (a latching button in the footswitch box, through the footswitch cable).
+
+Conditions are built as **switched rails** by default: a changeover contact of the controlling relay or switch splits +12 V into one rail per position, relays gated by the same condition share that rail, and a coil fed from several rails (an "or") takes each through a steering diode. The changeover contacts come from spare relay poles first, then from an extra **logic relay** with its coil in parallel. Groups with more than two positions use transistors.
+
+### LEDs
+
+**+ LED** in a group's row adds an indicator, on the **front panel** or in the **footswitch**. Types: single LED, bicolour (3 leads), tricolour (4 leads), common cathode or common anode, and 4-colour (5 leads, common cathode). Each leg has a colour and the positions that light it, with **and** / **or** like a coil condition. Legs lit together mix (red + blue = purple, red + green + blue = white); "Shows" lists every combination. Resistors are one per leg or one shared on the common lead (ASD warns when a shared resistor cannot work). Front-panel LEDs appear under their switch on the front panel, lit in the colour of the current positions.
+
+### The relay sheet
+
+The drawing is the board: supply at the top left, footswitch box, cable and connector under it, then one column per relay with its coil, flyback diode, LED and low side, and the contacts in a row underneath, each under its own coil. Off-board switches are pin headers (SW_…), the footswitch is a connector, and the poles in the audio path end in the same net names as the signal side, so the two sheets join by name.
+
+- Click a **relay name** or a **net** that belongs to a block (for example IS6_R1) to jump to that block in Signal chain.
+- The **Nets** card lists the control nets (what each one carries) and the audio nets on relay poles.
+- The **Component list** window lists the board's parts, the signal relays and their flyback diodes, with their designators once the design is [numbered](#component-numbering).
+- The sheet appears in the Full schematic and its PDF.
+
 [↑ Contents](#contents)
 
 ## Frequency response and scoping mode
@@ -275,7 +349,7 @@ On a hand-wired design, place a **Supply** element on the canvas: it is a net bo
 Scoping mode works on the Signal chain view. Its windows are:
 
 - **Frequency response**: the whole amp's gain from input to output over frequency, with the knobs as set.
-- **Front panel**: the amp's knobs and switches, laid out in columns by function in signal order (gain, treble, mid, bass, volume …), with Master, Presence and Depth always last and the switches after a divider. In scoping mode the front panel is always shown; in edit mode the **Front panel** button in the top bar shows or hides it.
+- **Front panel**: the amp's knobs and switches, laid out in columns by function in signal order (gain, treble, mid, bass, volume …), with Master, Presence and Depth always last and the switches after a divider. Turn a knob by dragging it (or click it and use the arrow keys); the mouse wheel never turns a knob. In scoping mode the front panel is always shown; in edit mode the **Front panel** button in the top bar shows or hides it.
 - **Test parts**: the dials for your [test parts](#test-parts).
 - **Clip-limited levels**: where each stage would start to clip, as a hint (the response itself is small-signal).
 
@@ -355,7 +429,27 @@ The preview shows the dashed page outlines and their numbers. PDF pages are alwa
 
 ### Parts list
 
-Each block has its own component list, and the **Full component list** covers every block, the supply and the transformers, with each part's value, where it sits and the rating it needs (voltage for caps, power for resistors, PIV for diodes). Show it **Per stage** or as a **Shopping list** (identical parts grouped), and export it as CSV, per supplier or as the **Full list CSV**. The **Component preferences** tab in Settings sets the value series and ratings ASD picks from.
+Each block has its own component list, and the **Full component list** covers every block, the supply, the transformers and the relay board, with each part's value, where it sits and the rating it needs (voltage for caps, power for resistors, PIV for diodes; LEDs show their size and the current per leg). Show it **Per stage** or as a **Shopping list** (identical parts grouped), and export it as CSV, per supplier or as the **Full list CSV**. The **Component preferences** tab in Settings sets the value series and ratings ASD picks from.
+
+Once the design is [numbered](#component-numbering), the per-stage lists have a **Ref** column and the Shopping list a **Component number** column (R1, R13, R35 …).
+
+[↑ Contents](#contents)
+
+## Component numbering
+
+Nothing has a designator until you ask for one. **Component numbering ▾** above the canvas offers:
+
+- **Number components**: numbers the whole design in one sequence. The power supply comes first (R1, C1 …), then the canvas from the input, block by block in reading order (top to bottom, left to right), then the relay board.
+- **Renumber components…**: asks "Number components from scratch?" and numbers everything again. **Undo** takes it back in one step.
+- **Remove numbering**: back to no designators.
+
+After numbering, the numbers are **frozen**: a part you add gets the next free number of its kind, a part you delete takes its number with it, and nothing is renumbered behind your back. Gaps close only when you renumber.
+
+To set a designator by hand, type it in the **Ref** box (parts list or the block's Parts panel). It is locked: a renumber keeps it. Duplicates are refused; clear the box to go back to automatic numbering.
+
+Prefixes: R, VR (pots), C, L, D, LED, Q, U (ICs and vactrols), S (switches), J (jacks), P (plugs and connectors), JP (jumpers), F (fuses), PL (pilot lamps), TP (test points), RL (relays, their usual names), V (tube sockets). A single power transformer, output transformer, RECOM module or HT choke has no number (PT, OT, RECO, Choke); a second one becomes PT2, Choke2 and so on. Preamp sockets keep their names (V1, V2 …); power tubes and a tube rectifier continue the sequence.
+
+The designators are printed next to the parts in the block, supply and relay drawings, in the Full schematic and in the PDF.
 
 [↑ Contents](#contents)
 
@@ -388,7 +482,7 @@ Typical warnings:
 - **Tube limits**: plate or screen dissipation above the rating, at idle or estimated at full drive.
 - **Part ratings**: a cap's working voltage too close to what it sees (ASD keeps a 1.10 margin), a resistor dissipating more than its power rating, diodes without enough PIV.
 - **Wiring**: line ends not connected (drawn in red on the canvas), points that connect to one part only (ASD adds a large leak to ground so the maths still works and tells you), a speaker cabinet with no path through its speakers or a speaker wired out of phase.
-- **Feedback**: an oscillation warning on the NFB loop (see [Known limits](#known-limits-of-v04)).
+- **Feedback**: an oscillation warning on the NFB loop (see [Known limits](#known-limits-of-v05)).
 - **Vactrols**: more than 100 V or 175 mW across the cell.
 
 ### How ASD gets its numbers
@@ -401,17 +495,21 @@ Typical warnings:
 
 [↑ Contents](#contents)
 
-## Known limits of v0.4
+## Known limits of v0.5
 
-v0.4 is a beta. These are known and on the list:
+v0.5 is a beta. These are known and on the list:
 
 - **No audio processing yet**: you cannot run a DI recording through the amp. A time-domain engine for that (with the power stage and a linear output transformer) is planned.
 - **Output transformer**: modelled as linear; no core saturation.
 - **NFB stability**: the oscillation warning can appear on amps that are stable in real life (presence and compensation caps, output transformer model). Treat it as a prompt to check, not a verdict.
 - **Relays** switch as ideal contacts: no switching time and no contact resistance.
+- **Relay wiring** is generated from the switch groups and cannot be edited by hand yet. The relay board's designators follow the sheet's drawing order, so a change there can move its numbers.
+- **External loop as a relay**: its DPDT counts as four separate poles in the relay wiring unless you pair them in Switch groups.
+- **No PCB export yet**: an export to Fusion / EAGLE (using the designators and net names) is planned.
 - **Solid-state parts**: no op-amp blocks yet (the solid-state effects loop is the only one).
 - **The strip view** is kept for convenience and will be removed; edit on the canvas.
 - **Files**: designs saved with an older beta may not open correctly.
+- **Relays, DC heaters, LEDs and the new loop types** are not yet checked against real builds; read their results as indications.
 - **Rectifier ringing** uses typical leakage inductance and winding capacitance unless you enter measured values.
 
 ### Feedback
@@ -433,10 +531,13 @@ Please report what you find in the forum thread where you got ASD: what you did,
 | Canvas | Cancel a line or a paste | Esc |
 | Canvas | Copy / paste blocks | Ctrl + C / Ctrl + V, then click to place |
 | Canvas | Delete the selection | Delete |
-| Canvas | Zoom | Ctrl + mouse wheel |
+| Canvas, schematics | Zoom | Ctrl + mouse wheel (the plain wheel scrolls the page) |
 | Schematics | Edit a part's value | Double-click the part |
 | Schematics | Step a switch | Click its contact |
-| Supply schematic | Zoom / pan | Mouse wheel / middle button |
+| Supply schematic | Zoom / pan | Ctrl + mouse wheel / middle button |
+| Front panel | Turn a knob | Drag it, or click it and use the arrow keys |
+| Relay wiring | Open a relay's or net's block | Click its name |
+| Relay wiring | Open a block from the canvas | Double-click it |
 | Supply schematic | Remove a bleeder or extra cap | Click it, then Delete |
 | Supply schematic | Add branch, choke, bleeder, cap | Drag from the palette |
 
